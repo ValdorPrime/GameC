@@ -84,7 +84,7 @@ function hostGame(){const code=[...Array(4)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[
  peer.on('error',e=>e.type=='unavailable-id'?hostGame():er('Error de red: '+e.type));
  peer.on('open',id=>{me=id;isHost=1;rc=code;G={ph:'lobby',P:{},B:[],hid:id,t:0,mid:0,msg:'',w:0,tot:1,done:0,V:{}};join(id,nm);setInterval(tick,100)});
  peer.on('connection',c=>{c.on('open',()=>conns[c.peer]=c);c.on('data',m=>onMsg(c.peer,m));c.on('close',()=>{delete conns[c.peer];leave(c.peer)})})}
-function join(id,n){const k=Object.keys(G.P).length;if(G.ph!='lobby'||k>=5||G.P[id])return;G.P[id]={id,n:(n||'Cuy').slice(0,10),x:24+(R()-.5)*2,z:18+(R()-.5)*2,r:0,a:1,imp:0,shield:0,c:COL[k%15],tk:[],dn:[],ck:0,em:0}}}
+function join(id,n){const k=Object.keys(G.P).length;if(G.ph!='lobby'||k>=5||G.P[id])return;G.P[id]={id,n:(n||'Cuy').slice(0,10),x:24+(R()-.5)*2,z:18+(R()-.5)*2,r:0,a:1,imp:0,shield:0,c:COL[k%15],tk:[],dn:[],ck:0,em:0}}
 function leave(id){const p=G.P[id];if(p){if(G.ph=='lobby')delete G.P[id];else{p.a=0;chk()}}}
 const say=t=>{G.msg=t;G.mid++};
 function respawn(){const a=Object.values(G.P);a.forEach((p,i)=>{p.x=24+Math.cos(i/a.length*6.28)*1.5;p.z=18+Math.sin(i/a.length*6.28)*1.5})})}
