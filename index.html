@@ -106,7 +106,7 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
  if(k=='start'&&id==G.hid&&G.ph=='lobby'&&Object.keys(G.P).length==5)start();
  if(k=='reset'&&id==G.hid&&G.ph=='end'){G.ph='lobby';Object.values(G.P).forEach(q=>Object.assign(q,{a:1,imp:0,shield:0,dn:[],tk:[]}))}
  if(G.ph!='play')return;
- if(k=='defend'&&p.a&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
+ if(k=='capture'&&p.imp&&p.a&&now>p.ck){const v=Object.values(G.P).filter(q=>q.a&&!q.imp&&dist(q,p.x,p.z)<2.8).sort((a,b)=>dist(a,p.x,p.z)-dist(b,p.x,p.z))[0];if(v){v.a=0;G.B.push([v.x,v.z,v.c]);p.ck=now+8000;chk()}}\n if(k=='defend'&&p.a&&!p.imp&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
  if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}
  if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
  if(k=='report'&&p.a&&G.B.some(b=>dist(p,b[0],b[1])<6))meeting('Cuerpo reportado por '+p.n);
@@ -142,9 +142,9 @@ const nearTask=()=>S.me.tk.find(v=>!S.me.dn.includes(v)&&Math.hypot(L.x-ST[v][0]
 const name=()=>E.nm.value.trim()||'Cuy'+(R()*99|0);
 E.cr.onclick=()=>{nm=name();hostGame()};
 E.jn.onclick=()=>{nm=name();const c=E.cd.value.trim().toUpperCase();c.length==4?joinRoom(c):er('El código tiene 4 letras')};
-E.st.onclick=()=>Object.keys(G.P).length<3?toast('Se necesitan mínimo 3 jugadores'):send({t:'a',k:'start'});
+E.st.onclick=()=>Object.keys(G.P).length<5?toast('Se necesitan exactamente 5 participantes'):send({t:'a',k:'start'});
 E.rs.onclick=()=>send({t:'a',k:'reset'});
-E.bG.onclick=()=>send({t:'a',k:'defend'});E.bS.onclick=()=>send({t:'a',k:'decoy'});E.bR.onclick=()=>send({t:'a',k:'report'});E.bE.onclick=()=>send({t:'a',k:'em'});
+E.bG.onclick=()=>send({t:'a',k:S&&S.me.imp?'capture':'defend'});E.bS.onclick=()=>send({t:'a',k:'decoy'});E.bR.onclick=()=>send({t:'a',k:'report'});E.bE.onclick=()=>send({t:'a',k:'em'});
 E.bT.onclick=()=>{const v=nearTask();if(v!=null)tk={v,t:Date.now()+2000}};
 function jm(e){const r=E.joy.getBoundingClientRect();let x=(e.clientX-r.left-65)/45,z=(e.clientY-r.top-65)/45;const d=Math.hypot(x,z);if(d>1){x/=d;z/=d}J.x=x;J.z=z;E.knob.style.transform=`translate(${x*40}px,${z*40}px)`}
 E.joy.onpointerdown=e=>{E.joy.setPointerCapture(e.pointerId);jm(e)};E.joy.onpointermove=e=>e.buttons&&jm(e);E.joy.onpointerup=E.joy.onpointercancel=()=>{J.x=J.z=0;E.knob.style.transform=''};
@@ -154,7 +154,7 @@ setInterval(()=>{if(!S||!A||S.ph!='play')return;const m=S.me,al=A.a,t=nearTask()
  if(tk){if(t!=tk.v)tk=null;else if(Date.now()>tk.t){send({t:'a',k:'task',v:tk.v});tk=null;toast('Tarea completada ✅')}}
  tgl(E.bT,t!=null);E.bT.textContent=tk?'Haciendo tarea…':'Hacer tarea';
  tgl(E.bG,al);tgl(E.bS,al);tgl(E.bR,al&&S.b.some(b=>Math.hypot(L.x-b[0],L.z-b[1])<5));tgl(E.bE,al&&!m.em&&Math.hypot(L.x,L.z)<4);
- E.bG.textContent='Escudo';const w=Math.ceil((ckAt-Date.now())/1e3);E.bS.textContent=w>0?'Espera '+w+'s':'Señuelo';
+ E.bG.textContent=m.imp?'Capturar':'Escudo';const w=Math.ceil((ckAt-Date.now())/1e3);E.bS.textContent=w>0?'Espera '+w+'s':'Señuelo';
  sm.forEach((s,i)=>{s.material.color.setHex(m.dn.includes(i)?0x43b86b:m.tk.includes(i)?0xffd35c:0x7a7f8c);s.visible=!m.dn.includes(i)});E.mission.textContent=m.dn.length+'/'+m.tk.length;const secs=Math.max(0,Math.ceil(S.t/1000));E.timer.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},150);
 
 /* ---------- MUNDO 3D low-poly ---------- */
