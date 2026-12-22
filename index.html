@@ -57,7 +57,7 @@ button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ff
 <canvas id="c"></canvas>
 <div id="menu" class="ov"><h1>🐹 GAMEC REMAKE</h1><p>Una aventura diminuta en un dormitorio gigante</p><input id="nm" placeholder="Nombre de tu cuy" maxlength="10"><button id="cr">Crear sala multijugador</button><input id="cd" placeholder="Código de sala" maxlength="4" autocapitalize="characters"><button id="jn" class="s">Unirme a una sala</button><p id="er">Explora, completa misiones y vuelve a la jaula.</p></div>
 <div id="lob" class="ov hid"><h1>Sala <span id="lc"></span></h1><p>Pasa este código a tus amigos</p><p id="ll"></p><button id="st">Empezar partida</button><p id="lw">Esperando al anfitrión…</p></div>
-<div id="hud" class="hid"><b id="ro"></b><div style="margin-left:auto;background:#241d2ddd;border:1px solid #fff5;border-radius:14px;padding:9px 12px;text-align:right"><b id="timer">15:00</b><div style="font-size:11px;color:#ffe0a0">MISIÓN <span id="mission">0/3</span></div><div id="bar"><i></i></div></div></div></div>
+<div id="hud" class="hid"><b id="ro"></b><div style="margin-left:auto;background:#241d2ddd;border:1px solid #fff5;border-radius:14px;padding:9px 12px;text-align:right"><b id="timer">15:00</b><div style="font-size:11px;color:#ffe0a0">MISIÓN <span id="mission">0/3</span></div><div id="bar"><i></i></div></div></div>
 <div id="toast" class="hid"></div>
 <div id="joy" class="hid"><div id="knob"></div></div>
 <div id="btns" class="hid"><button id="bT">Hacer misión</button><button id="bG" class="s">Escudo</button><button id="bS" class="s">Señuelo</button><button id="bR">Avisar</button><button id="bE">Reunión</button></div>
@@ -89,8 +89,8 @@ const say=t=>{G.msg=t;G.mid++};
 function respawn(){const a=Object.values(G.P);a.forEach((p,i)=>{p.x=24+Math.cos(i/a.length*6.28)*1.5;p.z=18+Math.sin(i/a.length*6.28)*1.5})})}
 function start(){const a=rnd(Object.values(G.P)),n=a.length,ni=Math.max(1,Math.floor(n/3));
  a.forEach((p,i)=>Object.assign(p,{imp:i<ni?1:0,a:1,shield:0,dn:[],tk:rnd([0,1,2,3,4,5]).slice(0,3),ck:Date.now()+10000,em:0}));
- Object.assign(G,{tot:3*(n-ni),done:0,B:[],ph:'play'});respawn();say('¡Empieza la partida!')}
-function meeting(w){Object.assign(G,{ph:'meet',t:Date.now()+45000,V:{},B:[]});Object.values(G.P).forEach(p=>p.gun=0);say(w)}
+ Object.assign(G,{tot:3*(n-ni),done:0,B:[],t:Date.now()+900000,ph:'play'});respawn();say('¡Empieza la partida!')}
+function meeting(w){Object.assign(G,{ph:'meet',t:Date.now()+45000,V:{},B:[]});Object.values(G.P).forEach(p=>p.shield=0);say(w)}
 function endMeet(){const c={};Object.values(G.V).forEach(v=>c[v]=(c[v]||0)+1);const s=Object.entries(c).sort((a,b)=>b[1]-a[1]);let m='Nadie fue expulsado';
  if(s[0]&&s[0][0]!='skip'&&!(s[1]&&s[1][1]==s[0][1])){const p=G.P[s[0][0]];p.a=0;m=p.n+' fue expulsado: '+(p.imp?'¡era impostor!':'no era impostor')}
  G.ph='play';respawn();Object.values(G.P).forEach(p=>p.ck=Math.max(p.ck,Date.now()+8000));say(m);chk()}
@@ -100,16 +100,17 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
  if(m.t=='p'){if(G.ph=='play'||G.ph=='lobby'){p.x=m.x;p.z=m.z;p.r=m.r}return}
  if(m.t!='a')return;const k=m.k,now=Date.now();
  if(k=='vote'&&G.ph=='meet'&&p.a&&(m.v=='skip'||G.P[m.v])){G.V[id]=m.v;if(Object.values(G.P).filter(q=>q.a).every(q=>G.V[q.id]))endMeet()}
- if(k=='start'&&id==G.hid&&G.ph=='lobby'&&Object.keys(G.P).length>2)start();
- if(k=='reset'&&id==G.hid&&G.ph=='end'){G.ph='lobby';Object.values(G.P).forEach(q=>Object.assign(q,{a:1,imp:0,gun:0,dn:[],tk:[]}))}
+ if(k=='start'&&id==G.hid&&G.ph=='lobby'&&Object.keys(G.P).length==5)start();
+ if(k=='reset'&&id==G.hid&&G.ph=='end'){G.ph='lobby';Object.values(G.P).forEach(q=>Object.assign(q,{a:1,imp:0,shield:0,dn:[],tk:[]}))}
  if(G.ph!='play')return;
- if(k=='defend'&&p.a&&now>p.ck){p.shield=now+3500;p.ck=now+9000}\n if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}\n if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
+ if(k=='defend'&&p.a&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
+ if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}\n if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
  if(k=='report'&&p.a&&G.B.some(b=>dist(p,b[0],b[1])<6))meeting('Cuerpo reportado por '+p.n);
  if(k=='em'&&p.a&&!p.em&&dist(p,0,0)<5){p.em=1;meeting(p.n+' pidió una reunión')}}
 function view(id){const q=G.P[id],e=G.ph=='end';return{ph:G.ph,w:G.w,msg:G.msg,mid:G.mid,t:Math.max(0,G.t-Date.now()),tot:G.tot,done:G.done,b:G.B,
  ps:Object.values(G.P).map(p=>({id:p.id,n:p.n,x:p.x,z:p.z,r:p.r,a:p.a,shield:Date.now()<p.shield,c:p.c,i:(e||q.imp)&&p.imp?1:0})),
  me:{imp:q.imp,tk:q.tk,dn:q.dn,ck:Math.max(0,q.ck-Date.now()),em:q.em,host:id==G.hid}}}
-function tick(){if(G.ph=='meet'&&Date.now()>G.t)endMeet();
+function tick(){if(G.ph=='meet'&&Date.now()>G.t)endMeet();if(G.ph=='play'&&Date.now()>G.t){G.ph='end';G.w='Impostores';say('Se acabó el tiempo');}
  for(const id in conns)if(conns[id].open)conns[id].send(G.P[id]?view(id):{ph:'full'});
  apply(view(me))}
 
@@ -150,7 +151,7 @@ setInterval(()=>{if(!S||!A||S.ph!='play')return;const m=S.me,al=A.a,t=nearTask()
  tgl(E.bT,t!=null);E.bT.textContent=tk?'Haciendo tarea…':'Hacer tarea';
  tgl(E.bG,al);tgl(E.bS,al);tgl(E.bR,al&&S.b.some(b=>Math.hypot(L.x-b[0],L.z-b[1])<5));tgl(E.bE,al&&!m.em&&Math.hypot(L.x,L.z)<4);
  E.bG.textContent='Escudo';const w=Math.ceil((ckAt-Date.now())/1e3);E.bS.textContent=w>0?'Espera '+w+'s':'Señuelo';
- sm.forEach((s,i)=>{s.material.color.setHex(m.dn.includes(i)?0x43b86b:m.tk.includes(i)?0xffd35c:0x7a7f8c);s.visible=!m.dn.includes(i)});E.mission.textContent=m.dn.length+'/'+m.tk.length;E.timer.textContent='15:00'},150);
+ sm.forEach((s,i)=>{s.material.color.setHex(m.dn.includes(i)?0x43b86b:m.tk.includes(i)?0xffd35c:0x7a7f8c);s.visible=!m.dn.includes(i)});E.mission.textContent=m.dn.length+'/'+m.tk.length;const secs=Math.max(0,Math.ceil(S.t/1000));E.timer.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')},150);
 
 /* ---------- MUNDO 3D low-poly ---------- */
 const M=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
