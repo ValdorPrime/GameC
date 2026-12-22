@@ -41,6 +41,7 @@ button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ff
 #hud{z-index:4;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;align-items:flex-start;pointer-events:none}
 #roster,#missioncard{position:fixed;z-index:4;top:calc(72px + env(safe-area-inset-top));background:#241d2ddd;border:1px solid #ffffff55;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px #0005;pointer-events:none;backdrop-filter:blur(5px)}
 #roster{left:12px;width:180px}#missioncard{right:12px;width:210px;text-align:left;color:#fff1d0}#missioncard b{font-size:13px}#mission{font-size:20px;font-weight:900;color:#ffdc70;text-align:right}#missioncard #bar{max-width:none;margin-top:5px}.hudtitle{font-size:10px;letter-spacing:1px;color:#ffd36c;font-weight:900;margin-bottom:7px}#players{display:grid;gap:5px}.playerrow{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playerdot{width:20px;height:20px;border-radius:50%;border:1px solid #fff8;display:inline-block;flex:none}
+#roster,#missioncard{position:fixed;z-index:4;top:calc(72px + env(safe-area-inset-top));background:#241d2ddd;border:1px solid #ffffff55;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px #0005;pointer-events:none;backdrop-filter:blur(5px)}#roster{left:12px;width:180px}#missioncard{right:12px;width:190px;text-align:left;color:#fff1d0}#missioncard b{font-size:12px}#mission{font-size:20px;font-weight:900;color:#ffdc70;text-align:right}#missioncard #bar{max-width:none;margin-top:5px}.hudtitle{font-size:10px;letter-spacing:1px;color:#ffd36c;font-weight:900;margin-bottom:7px}#players{display:grid;gap:5px}.playerrow{display:flex;align-items:center;gap:7px;font-size:12px}.playerdot{width:18px;height:18px;border-radius:50%;border:1px solid #fff8;display:inline-block;flex:none}
 #ro{background:#241d2dcc;border:1px solid #ffffff55;padding:10px 14px;border-radius:16px;box-shadow:0 5px 18px #0005}
 #bar{height:10px;margin-top:10px;max-width:22vw;background:#171a2dcc}
 #bar i{background:linear-gradient(90deg,#8bd66e,#f5d45f)}
@@ -57,9 +58,9 @@ button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ff
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="menu" class="ov"><h1>🐹 GAMEC REMAKE</h1><p>Una aventura diminuta en un dormitorio gigante</p><input id="nm" placeholder="Nombre de tu cuy" maxlength="10"><button id="cr">Crear sala multijugador</button><input id="cd" placeholder="Código de sala" maxlength="4" autocapitalize="characters"><button id="jn" class="s">Unirme a una sala</button><p id="er">Explora, completa misiones y vuelve a la jaula.</p></div>
+<div id="menu" class="ov"><h1>🐹 GAMEC REMAKE</h1><p>Una aventura diminuta en un dormitorio gigante</p><input id="nm" placeholder="Nombre de tu cuy" maxlength="10"><button id="solo">Jugar en solitario</button><select id="difficulty" aria-label="Dificultad" style="width:min(260px,80vw);padding:12px;border-radius:14px;background:#fff1e5;color:#38251d"><option value="easy">Fácil · Bots tranquilos</option><option value="normal" selected>Normal · Equilibrado</option><option value="hard">Difícil · Bots rápidos</option></select><button id="cr" class="s">Crear sala multijugador</button><input id="cd" placeholder="Código de sala" maxlength="4" autocapitalize="characters"><button id="jn" class="s">Unirme a una sala</button><p id="er">Explora, completa misiones y vuelve a la jaula.</p></div>
 <div id="lob" class="ov hid"><h1>Sala <span id="lc"></span></h1><p>Pasa este código a tus amigos</p><p id="ll"></p><button id="st">Empezar partida</button><p id="lw">Esperando al anfitrión…</p></div>
-<div id="hud" class="hid"><b id="ro"></b><div style="margin-left:auto;background:#241d2ddd;border:1px solid #fff5;border-radius:14px;padding:9px 12px;text-align:right"><b id="timer">15:00</b><div style="font-size:11px;color:#ffe0a0">MISIÓN <span id="mission">0/3</span></div><div id="bar"><i></i></div></div></div>
+<div id="hud" class="hid"><b id="ro"></b><div style="margin-left:auto;background:#241d2ddd;border:1px solid #fff5;border-radius:14px;padding:9px 12px;text-align:right"><b id="timer">15:00</b></div></div><div id="roster" class="hid"><div class="hudtitle">PARTICIPANTES</div><div id="players"></div></div><div id="missioncard" class="hid"><div class="hudtitle">MISIÓN ACTUAL</div><b>Completa tus tareas</b><div id="mission">0/3</div><div id="bar"><i></i></div></div>
 <div id="toast" class="hid"></div>
 <div id="joy" class="hid"><div id="knob"></div></div>
 <div id="btns" class="hid"><button id="bT">Hacer misión</button><button id="bG" class="s">Escudo</button><button id="bS" class="s">Señuelo</button><button id="bR">Avisar</button><button id="bE">Reunión</button></div>
@@ -74,7 +75,7 @@ import {buildRoom} from './src/room.js';
 const E=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e])),R=Math.random,tgl=(e,s)=>e.classList.toggle('hid',!s);
 const COL=[0x8b5a2b,0xf5efe0,0xd98a3d,0x2b2420,0xc9b08a,0x9a9a9a,0xe8b4a0,0x6b4423,0xffd27f,0x5a5a66,0xb5651d,0xefe6d2,0x3d2b1f,0xd4a373,0xa0522d];
 const ST=[[-2,4],[14,4],[-17,4],[3,-19],[25,5],[0,17]],OB=[],MAP=27;
-let me,peer,conn,conns={},isHost,G,S,A,rc,nm,pv,tk,ckAt=0,lastMid=0;
+let me,peer,conn,conns={},isHost,G,S,A,rc,nm,pv,tk,ckAt=0,lastMid=0,solo=false,difficulty='normal';
 const L={x:0,z:0,r:0},J={x:0,z:0},K={},mesh={};
 const toast=t=>{E.toast.textContent=t;tgl(E.toast,1);clearTimeout(toast.h);toast.h=setTimeout(()=>tgl(E.toast,0),3500)};
 const er=t=>E.er.textContent=t,rnd=a=>a.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -115,7 +116,8 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
 function view(id){const q=G.P[id],e=G.ph=='end';return{ph:G.ph,w:G.w,msg:G.msg,mid:G.mid,t:Math.max(0,G.t-Date.now()),tot:G.tot,done:G.done,b:G.B,
  ps:Object.values(G.P).map(p=>({id:p.id,n:p.n,x:p.x,z:p.z,r:p.r,a:p.a,shield:Date.now()<p.shield,c:p.c,i:(e||q.imp)&&p.imp?1:0})),
  me:{imp:q.imp,tk:q.tk,dn:q.dn,ck:Math.max(0,q.ck-Date.now()),em:q.em,host:id==G.hid}}}
-function tick(){if(G.ph=='meet'&&Date.now()>G.t)endMeet();if(G.ph=='play'&&Date.now()>G.t){G.ph='end';G.w='Impostores';say('Se acabó el tiempo');}
+function botTick(){if(!solo||G.ph!='play')return;const now=Date.now(),bots=Object.values(G.P).filter(p=>p.bot&&p.a);for(const b of bots){const speed=difficulty=='hard'?8.2:difficulty=='easy'?4.2:6.1;let target=null;if(b.imp){target=Object.values(G.P).filter(p=>p.a&&!p.imp).sort((a,c)=>dist(a,b.x,b.z)-dist(c,b.x,b.z))[0];if(target){const d=dist(target,b.x,b.z);if(d<2.35&&now>b.ck){if(now>target.shield){target.a=0;G.B.push([target.x,target.z,target.c]);b.ck=now+(difficulty=='hard'?5000:8500);say(b.n+' atrapó a '+target.n);chk()}}else if(d>0.1){b.x+=(target.x-b.x)/d*speed*.1;b.z+=(target.z-b.z)/d*speed*.1}}}else{const task=b.tk.find(v=>!b.dn.includes(v));if(task!=null){const [tx,tz]=ST[task],d=Math.hypot(tx-b.x,tz-b.z);if(d<2.3){b.dn.push(task);G.done++;say(b.n+' completó una misión');chk()}else{b.x+=(tx-b.x)/d*speed*.1;b.z+=(tz-b.z)/d*speed*.1}}else{const d=Math.hypot(24-b.x,18-b.z);if(d>2){b.x+=(24-b.x)/d*speed*.07;b.z+=(18-b.z)/d*speed*.07}}}}}
+function tick(){botTick();if(G.ph=='meet'&&Date.now()>G.t)endMeet();if(G.ph=='play'&&Date.now()>G.t){G.ph='end';G.w='Impostores';say('Se acabó el tiempo');}
  for(const id in conns)if(conns[id].open)conns[id].send(G.P[id]?view(id):{ph:'full'});
  apply(view(me))}
 
@@ -141,10 +143,11 @@ function buildMeet(){E.vl.innerHTML='';[...S.ps.filter(p=>p.a).map(p=>[p.n,p.id]
 function buildEnd(){E.ew.textContent=S.w=='Cuyes'?'¡Ganaron los cuyes! 🐹':'¡Ganaron los impostores! 🕶️🔫';E.rl.textContent=S.ps.map(p=>(p.i?'🕶️ ':'🐹 ')+p.n).join('\n');tgl(E.rs,S.me.host)}
 const nearTask=()=>S.me.tk.find(v=>!S.me.dn.includes(v)&&Math.hypot(L.x-ST[v][0],L.z-ST[v][1])<4);
 const name=()=>E.nm.value.trim()||'Cuy'+(R()*99|0);
-E.cr.onclick=()=>{nm=name();hostGame()};
+E.solo.onclick=()=>{nm=name();solo=true;difficulty=E.difficulty.value;me='solo-player';isHost=true;rc='SOLO';G={ph:'lobby',P:{},B:[],hid:me,t:0,mid:0,msg:'',w:0,tot:1,done:0,V:{}};join(me,nm);for(let i=1;i<=4;i++){const id='bot-'+i;join(id,['Luna','Rookie','Neko','Shadow'][i-1]);G.P[id].bot=true}start();apply(view(me));toast('Modo solitario: juega contra 4 bots.');};
+E.cr.onclick=()=>{solo=false;nm=name();hostGame()};
 E.jn.onclick=()=>{nm=name();const c=E.cd.value.trim().toUpperCase();c.length==4?joinRoom(c):er('El código tiene 4 letras')};
 E.st.onclick=()=>Object.keys(G.P).length<5?toast('Se necesitan exactamente 5 participantes'):send({t:'a',k:'start'});
-E.rs.onclick=()=>send({t:'a',k:'reset'});
+E.rs.onclick=()=>{if(solo){solo=false;S=null;A=null;pv=null;Object.values(mesh).forEach(o=>sc.remove(o.g));for(const k in mesh)delete mesh[k];tgl(E.fin,0);tgl(E.menu,1);tgl(E.hud,0);tgl(E.roster,0);tgl(E.missioncard,0);tgl(E.joy,0);tgl(E.btns,0)}else send({t:'a',k:'reset'})};
 E.bG.onclick=()=>send({t:'a',k:S&&S.me.imp?'capture':'defend'});E.bS.onclick=()=>send({t:'a',k:'decoy'});E.bR.onclick=()=>send({t:'a',k:'report'});E.bE.onclick=()=>send({t:'a',k:'em'});
 E.bT.onclick=()=>{const v=nearTask();if(v!=null)tk={v,t:Date.now()+2000}};
 function jm(e){const r=E.joy.getBoundingClientRect();let x=(e.clientX-r.left-65)/45,z=(e.clientY-r.top-65)/45;const d=Math.hypot(x,z);if(d>1){x/=d;z/=d}J.x=x;J.z=z;E.knob.style.transform=`translate(${x*40}px,${z*40}px)`}
