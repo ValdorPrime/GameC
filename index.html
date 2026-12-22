@@ -75,7 +75,7 @@ import {buildRoom} from './src/room.js';
 const E=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e])),R=Math.random,tgl=(e,s)=>e.classList.toggle('hid',!s);
 const COL=[0x8b5a2b,0xf5efe0,0xd98a3d,0x2b2420,0xc9b08a,0x9a9a9a,0xe8b4a0,0x6b4423,0xffd27f,0x5a5a66,0xb5651d,0xefe6d2,0x3d2b1f,0xd4a373,0xa0522d];
 const ST=[[-2,4],[14,4],[-17,4],[3,-19],[25,5],[0,17]],OB=[],MAP=27;
-let me,peer,conn,conns={},isHost,G,S,A,rc,nm,pv,tk,ckAt=0,lastMid=0,solo=false,difficulty='normal';
+let me,peer,conn,conns={},isHost,G,S,A,rc,nm,pv,tk,ckAt=0,lastMid=0,solo=false,difficulty='normal',camYaw=0,camPitch=.34,lookPointer=null,lastBotTask=0;
 const L={x:0,z:0,r:0},J={x:0,z:0},K={},mesh={};
 const toast=t=>{E.toast.textContent=t;tgl(E.toast,1);clearTimeout(toast.h);toast.h=setTimeout(()=>tgl(E.toast,0),3500)};
 const er=t=>E.er.textContent=t,rnd=a=>a.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -116,7 +116,7 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
 function view(id){const q=G.P[id],e=G.ph=='end';return{ph:G.ph,w:G.w,msg:G.msg,mid:G.mid,t:Math.max(0,G.t-Date.now()),tot:G.tot,done:G.done,b:G.B,
  ps:Object.values(G.P).map(p=>({id:p.id,n:p.n,x:p.x,z:p.z,r:p.r,a:p.a,shield:Date.now()<p.shield,c:p.c,i:(e||q.imp)&&p.imp?1:0})),
  me:{imp:q.imp,tk:q.tk,dn:q.dn,ck:Math.max(0,q.ck-Date.now()),em:q.em,host:id==G.hid}}}
-function botTick(){if(!solo||G.ph!='play')return;const now=Date.now(),bots=Object.values(G.P).filter(p=>p.bot&&p.a);for(const b of bots){const speed=difficulty=='hard'?8.2:difficulty=='easy'?4.2:6.1;let target=null;if(b.imp){target=Object.values(G.P).filter(p=>p.a&&!p.imp).sort((a,c)=>dist(a,b.x,b.z)-dist(c,b.x,b.z))[0];if(target){const d=dist(target,b.x,b.z);if(d<2.35&&now>b.ck){if(now>target.shield){target.a=0;G.B.push([target.x,target.z,target.c]);b.ck=now+(difficulty=='hard'?5000:8500);say(b.n+' atrapó a '+target.n);chk()}}else if(d>0.1){b.x+=(target.x-b.x)/d*speed*.1;b.z+=(target.z-b.z)/d*speed*.1}}}else{const task=b.tk.find(v=>!b.dn.includes(v));if(task!=null){const [tx,tz]=ST[task],d=Math.hypot(tx-b.x,tz-b.z);if(d<2.3){b.dn.push(task);G.done++;say(b.n+' completó una misión');chk()}else{b.x+=(tx-b.x)/d*speed*.1;b.z+=(tz-b.z)/d*speed*.1}}else{const d=Math.hypot(24-b.x,18-b.z);if(d>2){b.x+=(24-b.x)/d*speed*.07;b.z+=(18-b.z)/d*speed*.07}}}}}
+function botTick(){if(!solo||G.ph!='play')return;const now=Date.now(),bots=Object.values(G.P).filter(p=>p.bot&&p.a);for(const b of bots){const speed=difficulty=='hard'?8.2:difficulty=='easy'?4.2:6.1;let target=null;if(b.imp){target=Object.values(G.P).filter(p=>p.a&&!p.imp).sort((a,c)=>dist(a,b.x,b.z)-dist(c,b.x,b.z))[0];if(target){const d=dist(target,b.x,b.z);if(d<2.35&&now>b.ck){if(now>target.shield){target.a=0;G.B.push([target.x,target.z,target.c]);b.ck=now+(difficulty=='hard'?5000:8500);say(b.n+' atrapó a '+target.n);chk()}}else if(d>0.1){b.x+=(target.x-b.x)/d*speed*.1;b.z+=(target.z-b.z)/d*speed*.1}}}else{const task=b.tk.find(v=>!b.dn.includes(v));if(task!=null){const [tx,tz]=ST[task],d=Math.hypot(tx-b.x,tz-b.z);if(d<2.3&&now-(b.lastTask||0)>(difficulty=='hard'?12000:difficulty=='easy'?26000:19000)){b.dn.push(task);b.lastTask=now;G.done++;say(b.n+' completó una misión');chk()}else{b.x+=(tx-b.x)/d*speed*.1;b.z+=(tz-b.z)/d*speed*.1}}else{const d=Math.hypot(24-b.x,18-b.z);if(d>2){b.x+=(24-b.x)/d*speed*.07;b.z+=(18-b.z)/d*speed*.07}}}}}
 function tick(){botTick();if(G.ph=='meet'&&Date.now()>G.t)endMeet();if(G.ph=='play'&&Date.now()>G.t){G.ph='end';G.w='Impostores';say('Se acabó el tiempo');}
  for(const id in conns)if(conns[id].open)conns[id].send(G.P[id]?view(id):{ph:'full'});
  apply(view(me))}
@@ -163,10 +163,10 @@ setInterval(()=>{if(!S||!A||S.ph!='play')return;const m=S.me,al=A.a,t=nearTask()
 
 /* ---------- MUNDO 3D low-poly ---------- */
 const M=c=>new T.MeshStandardMaterial({color:c,roughness:.82});
-const rd=new T.WebGLRenderer({canvas:E.c,antialias:true,alpha:false});rd.setPixelRatio(Math.min(devicePixelRatio,1.6));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.12;
+const rd=new T.WebGLRenderer({canvas:E.c,antialias:true,alpha:false});rd.setPixelRatio(Math.min(devicePixelRatio,1.15));rd.shadowMap.enabled=true;rd.shadowMap.type=T.BasicShadowMap;rd.toneMapping=T.ACESFilmicToneMapping;rd.toneMappingExposure=1.12;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.1,180),bg=new T.Group();sc.background=new T.Color(0x302538);sc.fog=new T.Fog(0x302538,65,115);sc.add(bg);
 const rz=()=>{rd.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rz);rz();
-sc.add(new T.HemisphereLight(0xffe7d0,0x58435b,1.8));const dl=new T.DirectionalLight(0xffd8a6,2.0);dl.position.set(-12,24,8);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);sc.add(dl);
+sc.add(new T.HemisphereLight(0xffe7d0,0x58435b,1.8));const dl=new T.DirectionalLight(0xffd8a6,2.0);dl.position.set(-12,24,8);dl.castShadow=true;dl.shadow.mapSize.set(512,512);sc.add(dl);
 const room=buildRoom(T,sc);const sm=room.taskMarkers.map(t=>t.group.children[0]);
 function cuy(c){const g=new T.Group(),fur=M(c),belly=M(0xe7d5bd),pinkEar=M(0xc88782),eye=M(0x201b1b),paw=M(0x8c6256);
  const mm=(geo,ma,x,y,z)=>{const o=new T.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
@@ -182,7 +182,7 @@ function cuy(c){const g=new T.Group(),fur=M(c),belly=M(0xe7d5bd),pinkEar=M(0xc88
 function tag(n){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 36px system-ui';x.textAlign='center';x.lineWidth=6;x.strokeText(n,128,44);x.fillStyle='#fff';x.fillText(n,128,44);
  const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(4,1,1);s.position.y=2.6;return s}
 function move(dt){const x0=J.x+((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0),z0=J.z+((K.s||K.arrowdown)?1:0)-((K.w||K.arrowup)?1:0),d=Math.hypot(x0,z0);if(d<.1)return;
- const x=d>1?x0/d:x0,z=d>1?z0/d:z0;L.x=Math.max(-MAP,Math.min(MAP,L.x+x*9*dt));L.z=Math.max(-MAP,Math.min(MAP,L.z+z*9*dt));
+ const sx=d>1?x0/d:x0,sz=d>1?z0/d:z0,x=sx*Math.cos(camYaw)+sz*Math.sin(camYaw),z=-sx*Math.sin(camYaw)+sz*Math.cos(camYaw);L.x=Math.max(-MAP,Math.min(MAP,L.x+x*7.2*dt));L.z=Math.max(-MAP,Math.min(MAP,L.z+z*7.2*dt));
  for(const[ox,oz,r]of OB){const dx=L.x-ox,dz=L.z-oz,q=Math.hypot(dx,dz)||.01;if(q<r+.8){L.x=ox+dx/q*(r+.8);L.z=oz+dz/q*(r+.8)}}
  L.r=Math.atan2(x,z)}
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-(frame.l||t))/1e3);frame.l=t;
@@ -192,8 +192,12 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-(frame.l
    if(p.id==me){g.position.set(L.x,0,L.z);g.rotation.y=L.r}else{g.position.x+=(p.x-g.position.x)*.3;g.position.z+=(p.z-g.position.z)*.3;const d=p.r-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*.3}
    if(g.userData.defense)g.userData.defense.visible=!!p.shield}
   if(bg.children.length!=S.b.length){bg.clear();S.b.forEach(([x,z,c])=>{const g=cuy(c);g.rotation.z=1.57;g.position.set(x,.9,z);bg.add(g)})}
-  cam.position.set(L.x,5.2,L.z+8.8);cam.lookAt(L.x,0.65,L.z)}
+  const distCam=8.2,flat=Math.cos(camPitch);cam.position.set(L.x+Math.sin(camYaw)*distCam*flat,L.yCam||3.8+Math.sin(camPitch)*distCam,L.z+Math.cos(camYaw)*distCam*flat);cam.lookAt(L.x,1.0,L.z)}
  rd.render(sc,cam)}
+// Cámara táctil: arrastra sobre el escenario para mirar alrededor.
+E.c.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;E.c.setPointerCapture(e.pointerId);E.c.dataset.lx=e.clientX;E.c.dataset.ly=e.clientY});
+E.c.addEventListener('pointermove',e=>{if(lookPointer!==e.pointerId||!S||S.ph!='play')return;const dx=e.clientX-Number(E.c.dataset.lx||e.clientX),dy=e.clientY-Number(E.c.dataset.ly||e.clientY);E.c.dataset.lx=e.clientX;E.c.dataset.ly=e.clientY;camYaw-=dx*.006;camPitch=Math.max(.12,Math.min(.72,camPitch+dy*.004))});
+E.c.addEventListener('pointerup',e=>{if(lookPointer===e.pointerId)lookPointer=null});E.c.addEventListener('pointercancel',()=>lookPointer=null);
 requestAnimationFrame(frame);
 </script>
 </body>
