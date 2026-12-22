@@ -87,7 +87,7 @@ function hostGame(){const code=[...Array(4)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[
 function join(id,n){const k=Object.keys(G.P).length;if(G.ph!='lobby'||k>=5||G.P[id])return;G.P[id]={id,n:(n||'Cuy').slice(0,10),x:24+(R()-.5)*2,z:18+(R()-.5)*2,r:0,a:1,imp:0,shield:0,c:COL[k%15],tk:[],dn:[],ck:0,em:0}}
 function leave(id){const p=G.P[id];if(p){if(G.ph=='lobby')delete G.P[id];else{p.a=0;chk()}}}
 const say=t=>{G.msg=t;G.mid++};
-function respawn(){const a=Object.values(G.P);a.forEach((p,i)=>{p.x=24+Math.cos(i/a.length*6.28)*1.5;p.z=18+Math.sin(i/a.length*6.28)*1.5})})}
+function respawn(){const a=Object.values(G.P);a.forEach((p,i)=>{p.x=24+Math.cos(i/a.length*6.28)*1.5;p.z=18+Math.sin(i/a.length*6.28)*1.5})}
 function start(){const a=rnd(Object.values(G.P)),n=a.length,ni=Math.max(1,Math.floor(n/3));
  a.forEach((p,i)=>Object.assign(p,{imp:i<ni?1:0,a:1,shield:0,dn:[],tk:rnd([0,1,2,3,4,5]).slice(0,3),ck:Date.now()+10000,em:0}));
  Object.assign(G,{tot:3*(n-ni),done:0,B:[],t:Date.now()+900000,ph:'play'});respawn();say('¡Empieza la partida!')}
