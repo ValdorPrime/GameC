@@ -106,7 +106,8 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
  if(k=='start'&&id==G.hid&&G.ph=='lobby'&&Object.keys(G.P).length==5)start();
  if(k=='reset'&&id==G.hid&&G.ph=='end'){G.ph='lobby';Object.values(G.P).forEach(q=>Object.assign(q,{a:1,imp:0,shield:0,dn:[],tk:[]}))}
  if(G.ph!='play')return;
- if(k=='capture'&&p.imp&&p.a&&now>p.ck){const v=Object.values(G.P).filter(q=>q.a&&!q.imp&&dist(q,p.x,p.z)<2.8).sort((a,b)=>dist(a,p.x,p.z)-dist(b,p.x,p.z))[0];if(v){v.a=0;G.B.push([v.x,v.z,v.c]);p.ck=now+8000;chk()}}\n if(k=='defend'&&p.a&&!p.imp&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
+ if(k=='capture'&&p.imp&&p.a&&now>p.ck){const v=Object.values(G.P).filter(q=>q.a&&!q.imp&&dist(q,p.x,p.z)<2.8).sort((a,b)=>dist(a,p.x,p.z)-dist(b,p.x,p.z))[0];if(v){v.a=0;G.B.push([v.x,v.z,v.c]);p.ck=now+8000;chk()}}
+ if(k=='defend'&&p.a&&!p.imp&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
  if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}
  if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
  if(k=='report'&&p.a&&G.B.some(b=>dist(p,b[0],b[1])<6))meeting('Cuerpo reportado por '+p.n);
