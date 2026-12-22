@@ -39,6 +39,8 @@ button{background:linear-gradient(135deg,#ffd879,#e9a94d);border:1px solid #fff7
 button:active{transform:scale(.96);filter:brightness(1.1)}
 button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ffffff44}
 #hud{z-index:4;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;align-items:flex-start;pointer-events:none}
+#roster,#missioncard{position:fixed;z-index:4;top:calc(72px + env(safe-area-inset-top));background:#241d2ddd;border:1px solid #ffffff55;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px #0005;pointer-events:none;backdrop-filter:blur(5px)}
+#roster{left:12px;width:180px}#missioncard{right:12px;width:210px;text-align:left;color:#fff1d0}#missioncard b{font-size:13px}#mission{font-size:20px;font-weight:900;color:#ffdc70;text-align:right}#missioncard #bar{max-width:none;margin-top:5px}.hudtitle{font-size:10px;letter-spacing:1px;color:#ffd36c;font-weight:900;margin-bottom:7px}#players{display:grid;gap:5px}.playerrow{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.playerdot{width:20px;height:20px;border-radius:50%;border:1px solid #fff8;display:inline-block;flex:none}
 #ro{background:#241d2dcc;border:1px solid #ffffff55;padding:10px 14px;border-radius:16px;box-shadow:0 5px 18px #0005}
 #bar{height:10px;margin-top:10px;max-width:22vw;background:#171a2dcc}
 #bar i{background:linear-gradient(90deg,#8bd66e,#f5d45f)}
@@ -50,7 +52,7 @@ button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ff
 #btns button.s{background:linear-gradient(145deg,#6684ac,#354967);color:#fff}
 #lob,#meet,#fin{background:linear-gradient(145deg,#28243aeF,#171b2ceF)}
 #vl button{border:1px solid #fff4}
-@media(max-width:520px){#joy{width:118px;height:118px;left:14px;bottom:calc(16px + env(safe-area-inset-bottom))}#knob{left:39px;top:39px;width:36px;height:36px}#btns{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}#btns button{min-width:102px;padding:12px 10px;font-size:13px}#hud{gap:6px}#ro{font-size:13px;padding:8px 10px}}
+@media(max-width:520px){#roster{width:135px;padding:7px 8px;top:calc(68px + env(safe-area-inset-top))}#missioncard{width:150px;padding:7px 8px;top:calc(68px + env(safe-area-inset-top))}#missioncard b{font-size:11px}.playerrow{font-size:10px}#joy{width:118px;height:118px;left:14px;bottom:calc(16px + env(safe-area-inset-bottom))}#knob{left:39px;top:39px;width:36px;height:36px}#btns{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}#btns button{min-width:102px;padding:12px 10px;font-size:13px}#hud{gap:6px}#ro{font-size:13px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -126,12 +128,12 @@ function apply(v){if(v.ph=='full'){tgl(E.menu,1);return er('Sala llena o la part
  const o=pv;S=v;A=v.ps.find(p=>p.id==me);if(!A)return;tgl(E.menu,0);
  if(!L.i||o!=v.ph&&v.ph=='play'){L.x=A.x;L.z=A.z;L.i=1}
  ckAt=Date.now()+v.me.ck;
- if(v.ph!=o){pv=v.ph;const p=v.ph=='play';tgl(E.lob,v.ph=='lobby');[E.hud,E.joy,E.btns].forEach(e=>tgl(e,p));tgl(E.meet,v.ph=='meet');tgl(E.fin,v.ph=='end');
-  if(p&&o=='lobby')toast(v.me.imp?'🕶️ Eres IMPOSTOR. Compañeros: '+(v.ps.filter(q=>q.i&&q.id!=me).map(q=>q.n).join(', ')||'ninguno')+'. Haz tareas falsas y saca el arma solo cuando nadie mire.':'🐹 Eres un cuy. Haz tus 3 tareas y descubre a los impostores.');
+ if(v.ph!=o){pv=v.ph;const p=v.ph=='play';tgl(E.lob,v.ph=='lobby');[E.hud,E.roster,E.missioncard,E.joy,E.btns].forEach(e=>tgl(e,p));tgl(E.meet,v.ph=='meet');tgl(E.fin,v.ph=='end');
+  if(p&&o=='lobby')toast(v.me.imp?'🕶️ Eres IMPOSTOR. Compañeros: '+(v.ps.filter(q=>q.i&&q.id!=me).map(q=>q.n).join(', ')||'ninguno')+'. Usa tus habilidades y crea distracciones sin revelar tu identidad.':'🐹 Eres un cuy. Haz tus 3 tareas y descubre a los impostores.');
   if(v.ph=='meet')buildMeet();if(v.ph=='end')buildEnd()}
  if(v.mid!=lastMid){lastMid=v.mid;v.msg&&toast(v.msg)}
  E.lc.textContent=rc;E.ll.textContent=v.ps.map(p=>p.n).join(' · ');tgl(E.st,v.me.host);tgl(E.lw,!v.me.host);
- E.ro.textContent=v.me.imp?'🕶️ Impostor':'🐹 Cuy';E.bar.querySelector('i').style.width=100*v.done/v.tot+'%';E.mt.textContent=Math.ceil(v.t/1000)+' s';
+ E.ro.textContent=v.me.imp?'🕶️ Impostor':'🐹 Superviviente';E.players.innerHTML=v.ps.map(p=>`<div class="playerrow"><span class="playerdot" style="background:#${p.c.toString(16).padStart(6,'0')}"></span><span>${p.n}${p.id==me?' (Tú)':''}</span></div>`).join('');E.bar.querySelector('i').style.width=100*v.done/v.tot+'%';E.mt.textContent=Math.ceil(v.t/1000)+' s';
  for(const id in mesh)if(!v.ps.some(p=>p.id==id)){sc.remove(mesh[id].g);delete mesh[id]}}
 function buildMeet(){E.vl.innerHTML='';[...S.ps.filter(p=>p.a).map(p=>[p.n,p.id]),['Saltar voto','skip']].forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.className='s';
  b.onclick=()=>{if(!A.a)return;[...E.vl.children].forEach(x=>x.className='s');b.className='';send({t:'a',k:'vote',v})};E.vl.append(b)})}
