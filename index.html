@@ -184,7 +184,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-(frame.l
   for(const p of S.ps){let o=mesh[p.id];if(!o){const g=cuy(p.c);g.add(tag(p.n));g.position.set(p.x,0,p.z);sc.add(g);o=mesh[p.id]={g}}
    const g=o.g;g.visible=!!p.a||!A.a;
    if(p.id==me){g.position.set(L.x,0,L.z);g.rotation.y=L.r}else{g.position.x+=(p.x-g.position.x)*.3;g.position.z+=(p.z-g.position.z)*.3;const d=p.r-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*.3}
-   if(g.userData.defense)g.userData.defense.visible=!!p.shield)}
+   if(g.userData.defense)g.userData.defense.visible=!!p.shield}
   if(bg.children.length!=S.b.length){bg.clear();S.b.forEach(([x,z,c])=>{const g=cuy(c);g.rotation.z=1.57;g.position.set(x,.9,z);bg.add(g)})}
   cam.position.set(L.x,5.2,L.z+8.8);cam.lookAt(L.x,0.65,L.z)}
  rd.render(sc,cam)}
