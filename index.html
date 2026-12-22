@@ -67,7 +67,8 @@ button.s{background:linear-gradient(135deg,#536c91,#34445f);border:1px solid #ff
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module">
-import * as T from 'three';\nimport {buildRoom} from './src/room.js';
+import * as T from 'three';
+import {buildRoom} from './src/room.js';
 const E=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e])),R=Math.random,tgl=(e,s)=>e.classList.toggle('hid',!s);
 const COL=[0x8b5a2b,0xf5efe0,0xd98a3d,0x2b2420,0xc9b08a,0x9a9a9a,0xe8b4a0,0x6b4423,0xffd27f,0x5a5a66,0xb5651d,0xefe6d2,0x3d2b1f,0xd4a373,0xa0522d];
 const ST=[[-2,4],[14,4],[-17,4],[3,-19],[25,5],[0,17]],OB=[],MAP=27;
