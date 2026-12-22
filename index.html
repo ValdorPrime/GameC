@@ -105,7 +105,8 @@ function onMsg(id,m){const p=G.P[id];if(!p)return m.t=='j'&&join(id,m.n);
  if(k=='reset'&&id==G.hid&&G.ph=='end'){G.ph='lobby';Object.values(G.P).forEach(q=>Object.assign(q,{a:1,imp:0,shield:0,dn:[],tk:[]}))}
  if(G.ph!='play')return;
  if(k=='defend'&&p.a&&now>p.ck){p.shield=now+3500;p.ck=now+9000}
- if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}\n if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
+ if(k=='decoy'&&p.a&&now>p.ck){G.B.push([p.x+R()*3-1.5,p.z+R()*3-1.5,p.c]);p.ck=now+12000}
+ if(k=='task'&&p.tk.includes(m.v)&&!p.dn.includes(m.v)&&dist(p,...ST[m.v])<5){p.dn.push(m.v);if(!p.imp){G.done++;chk()}}
  if(k=='report'&&p.a&&G.B.some(b=>dist(p,b[0],b[1])<6))meeting('Cuerpo reportado por '+p.n);
  if(k=='em'&&p.a&&!p.em&&dist(p,0,0)<5){p.em=1;meeting(p.n+' pidió una reunión')}}
 function view(id){const q=G.P[id],e=G.ph=='end';return{ph:G.ph,w:G.w,msg:G.msg,mid:G.mid,t:Math.max(0,G.t-Date.now()),tot:G.tot,done:G.done,b:G.B,
